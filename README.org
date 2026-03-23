@@ -1,0 +1,59 @@
+#+TITLE: org-roam-tag-nodes
+
+Automatically create org-roam nodes for new tags.
+
+When saving an org file, any tag (heading-level or =#+filetags:=)
+that doesn't already have a dedicated node in the =pages/=
+subdirectory will get one created automatically.
+
+* Installation
+
+Using =straight=:
+
+#+begin_src elisp
+(use-package org-roam-tag-nodes
+  :straight (org-roam-tag-nodes :type git :host github :repo "USER/org-roam-tag-nodes"
+                                :files ("lisp/*.el"))
+  :after org-roam
+  :config
+  (org-roam-tag-nodes-mode 1))
+#+end_src
+
+* How it works
+
+Each created node follows the standard org-roam convention:
+
+#+begin_example
+:PROPERTIES:
+:ID: <uuid>
+:END:
+#+title: mytag
+#+filetags: :mytag:
+#+end_example
+
+On every save of an org file inside =org-roam-directory=, the
+package:
+
+1. Collects all tags from the buffer (both =#+filetags:= and
+   heading-level =:tag:= tags).
+2. Checks whether a corresponding file exists in the pages
+   subdirectory.
+3. Creates any missing node and registers it in the org-roam
+   database.
+
+* Customization
+
+All options are available via =M-x customize-group RET org-roam-tag-nodes=.
+
+** =org-roam-tag-nodes-pages-directory=
+
+Subdirectory within =org-roam-directory= where tag nodes are
+created.
+
+Default: =pages/=
+
+** =org-roam-tag-nodes-excluded-tags=
+
+List of tags that should never trigger node creation.
+
+Default: =("ARCHIVE" "noexport" "crypt")=
